@@ -1,0 +1,17 @@
+[Unit]
+Description=Shiyan Autotrade Discord Gateway Worker
+After=network-online.target autotrade.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/autotrade
+EnvironmentFile=/opt/autotrade/.env
+ExecStart=/usr/bin/python -m autotrade.cli --db data/autotrade.sqlite3 serve-discord-gateway
+Restart=on-failure
+RestartSec=10
+User=autotrade
+Group=autotrade
+
+[Install]
+WantedBy=multi-user.target

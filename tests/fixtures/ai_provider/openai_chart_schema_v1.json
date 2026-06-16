@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "symbol": "BTC",
+  "side": "long",
+  "entry_prices": [100, "101.5"],
+  "stop_loss": 95,
+  "take_profits": [110, 115],
+  "confidence": 0.93,
+  "evidence_note": "candles broke above resistance with marked long setup"
+}

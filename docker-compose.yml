@@ -1,0 +1,11 @@
+services:
+  autotrade:
+    build: .
+    command: python -m autotrade.cli --db data/autotrade.sqlite3 serve --host 0.0.0.0 --port 8765
+    env_file:
+      - .env
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

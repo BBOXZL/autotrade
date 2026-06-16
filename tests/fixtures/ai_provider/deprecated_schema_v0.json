@@ -1,0 +1,9 @@
+{
+  "schema_version": 0,
+  "ticker": "BTC",
+  "direction": "buy",
+  "entry": 100,
+  "sl": 95,
+  "tp": 110,
+  "confidence": 0.7
+}

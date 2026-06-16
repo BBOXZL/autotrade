@@ -1,0 +1,24 @@
+route:
+  receiver: autotrade-warning-discord
+  group_by:
+    - alertname
+    - severity
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 2h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: autotrade-critical-discord
+      continue: false
+
+receivers:
+  - name: autotrade-critical-discord
+    webhook_configs:
+      - url: "${DISCORD_CRITICAL_WEBHOOK_URL}"
+        send_resolved: true
+
+  - name: autotrade-warning-discord
+    webhook_configs:
+      - url: "${DISCORD_WARNING_WEBHOOK_URL}"
+        send_resolved: true

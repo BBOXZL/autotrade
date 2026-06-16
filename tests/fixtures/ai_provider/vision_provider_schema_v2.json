@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "instrument": "eth",
+  "direction": "sell",
+  "entries": [
+    {
+      "price": 2400
+    },
+    {
+      "price": "2380.5"
+    }
+  ],
+  "sl": {
+    "price": 2450
+  },
+  "targets": [
+    {
+      "price": 2300
+    },
+    {
+      "price": "2250"
+    }
+  ],
+  "confidence": "0.88",
+  "evidence": {
+    "note": "chart shows bearish break"
+  },
+  "trade_action": {
+    "action_type": "OPEN",
+    "quantity": 1
+  }
+}

@@ -1,0 +1,69 @@
+groups:
+  - name: autotrade.safety
+    rules:
+      - alert: AutotradeEmergencyStopActive
+        expr: autotrade_emergency_stop == 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: Autotrade emergency stop is active
+          description: Emergency stop blocks new trading and requires operator review before recovery.
+
+      - alert: AutotradeCircuitBreakerActive
+        expr: autotrade_active_circuit_breakers > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Autotrade circuit breaker is active
+          description: New opens and adds are blocked while protective actions remain available.
+
+  - name: autotrade.workers
+    rules:
+      - alert: AutotradeBinanceUserDataStreamFailed
+        expr: autotrade_binance_user_data_stream_status{status="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Binance user-data stream worker failed
+          description: Restart the worker and run fill plus position reconciliation catch-up.
+
+      - alert: AutotradeDiscordGatewayFailed
+        expr: autotrade_discord_gateway_status{status="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Discord Gateway worker failed
+          description: Restart the Gateway worker and inspect ingestion state before resuming normal operation.
+
+  - name: autotrade.integrations
+    rules:
+      - alert: AutotradeReconciliationFailures
+        expr: autotrade_alerts{type="reconciliation_failures"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Binance reconciliation failures detected
+          description: Check account-position and fill reconciliation logs, then rerun reconciliation commands.
+
+      - alert: AutotradeBinanceErrors
+        expr: autotrade_alerts{type="binance_errors"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Binance errors detected
+          description: Inspect failed trade actions and exchange responses in the WebUI audit trail.
+
+      - alert: AutotradeAIProviderDegraded
+        expr: autotrade_ai_provider_status{status="degraded"} == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: AI provider is degraded
+          description: Image parsing may produce safe failures or review queue entries until provider health recovers.

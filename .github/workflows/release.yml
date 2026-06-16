@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: "Release target"
+        required: true
+        default: "testnet"
+        type: choice
+        options:
+          - testnet
+          - production
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Validate Prometheus rules
+        run: promtool check rules deploy/prometheus/autotrade-alerts.yml
+      - name: Verify rollback drill command is available
+        run: python -m autotrade.cli --help | grep rollback-drill
+
+  deploy-testnet:
+    runs-on: ubuntu-latest
+    needs: verify
+    environment: testnet
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage artifact
+        run: tar --exclude .git --exclude data -czf autotrade-release.tgz .
+      - name: Deploy to testnet host
+        run: |
+          echo "Upload autotrade-release.tgz to the testnet host through the environment runner or SSH action."
+          echo "On the host, run: APP_DIR=/opt/autotrade deploy/scripts/release-host.sh autotrade-release.tgz"
+          echo "Rollback command: APP_DIR=/opt/autotrade deploy/scripts/rollback-host.sh backups/autotrade-YYYYMMDDTHHMMSSZ.sqlite3"
+          echo "systemctl restart autotrade"
+          echo "systemctl restart autotrade-discord-gateway"
+          echo "systemctl restart autotrade-binance-user-data-stream"
+          echo "curl -fsS http://127.0.0.1:8765/health"
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    needs: deploy-testnet
+    if: inputs.target_environment == 'production'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production rollback drill reminder
+        run: |
+          echo "Before production restart, run a manifest-backed backup and rollback-drill on the production host."
+          echo "python -m autotrade.cli rollback-drill --input backups/autotrade.sqlite3 --target data/rollback-drill.sqlite3"
+      - name: Deploy to production host
+        run: |
+          echo "Deploy through the approved production runner or SSH action after GitHub environment manual approval."
+          echo "On the host, run: APP_DIR=/opt/autotrade deploy/scripts/release-host.sh autotrade-release.tgz"
+          echo "Rollback command: APP_DIR=/opt/autotrade deploy/scripts/rollback-host.sh backups/autotrade-YYYYMMDDTHHMMSSZ.sqlite3"
+          echo "systemctl restart autotrade"
+          echo "systemctl restart autotrade-discord-gateway"
+          echo "systemctl restart autotrade-binance-user-data-stream"
+          echo "curl -fsS http://127.0.0.1:8765/health"
